@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MITS — Certificados</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    /* PP Neue Montreal — mesma família usada no catálogo */
+    @font-face{
+      font-family:"PP Neue Montreal";
+      src:url("/fonts/NeueMontreal-Light.otf") format("opentype");
+      font-weight:300;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    @font-face{
+      font-family:"PP Neue Montreal";
+      src:url("/fonts/NeueMontreal-Regular.otf") format("opentype");
+      font-weight:400;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    @font-face{
+      font-family:"PP Neue Montreal";
+      src:url("/fonts/NeueMontreal-Medium.otf") format("opentype");
+      font-weight:500;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    @font-face{
+      font-family:"PP Neue Montreal";
+      src:url("/fonts/NeueMontreal-Bold.otf") format("opentype");
+      font-weight:700;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    /* Aliases usados originalmente pelo SVG exportado do Illustrator */
+    @font-face{
+      font-family:"PPNeueMontreal-Light";
+      src:url("/fonts/NeueMontreal-Light.otf") format("opentype");
+      font-weight:300;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    @font-face{
+      font-family:"PPNeueMontreal-Regular";
+      src:url("/fonts/NeueMontreal-Regular.otf") format("opentype");
+      font-weight:400;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    @font-face{
+      font-family:"PPNeueMontreal-Extrabold";
+      src:url("/fonts/NeueMontreal-Bold.otf") format("opentype");
+      font-weight:700;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      background:#efefec;
+      color:#111;
+      font-family:"PP Neue Montreal",Arial,Helvetica,sans-serif
+    }
+
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:390px minmax(0,1fr)
+    }
+
+    .sidebar{
+      background:#fff;
+      border-right:1px solid #ddd;
+      min-height:100vh;
+      position:sticky;
+      top:0;
+      height:100vh;
+      display:flex;
+      flex-direction:column
+    }
+
+    .brand{
+      padding:24px 22px 18px;
+      border-bottom:1px solid #e5e5e2
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:31px;
+      line-height:1;
+      font-weight:700;
+      letter-spacing:-.03em
+    }
+
+    .brand h1 span{
+      font-weight:300;
+      color:#444
+    }
+
+    .brand p{
+      margin:10px 0 0;
+      font-size:12px;
+      line-height:1.45;
+      color:#666
+    }
+
+    .back-link{
+      display:inline-block;
+      margin-top:12px;
+      font-size:12px;
+      color:#111;
+      text-decoration:none
+    }
+
+    .panel{
+      padding:22px;
+      overflow:auto;
+      flex:1
+    }
+
+    .field{
+      margin-bottom:15px
+    }
+
+    .field label{
+      display:block;
+      margin-bottom:6px;
+      font-size:11px;
+      color:#666
+    }
+
+    input,select{
+      width:100%;
+      border:1px solid #d6d6d2;
+      border-radius:12px;
+      background:#fff;
+      padding:12px 13px;
+      font:inherit;
+      font-size:13px;
+      color:#111
+    }
+
+    .work-card{
+      margin-top:16px;
+      border:1px solid #ddd;
+      border-radius:14px;
+      background:#fafaf8;
+      padding:14px;
+      display:grid;
+      grid-template-columns:68px 1fr;
+      gap:14px;
+      align-items:center
+    }
+
+    .work-card img,
+    .work-thumb-placeholder{
+      width:68px;
+      height:68px;
+      border-radius:8px;
+      object-fit:cover;
+      background:#ecece8;
+      display:block
+    }
+
+    .work-title{
+      font-size:14px;
+      font-weight:700;
+      line-height:1.2
+    }
+
+    .work-meta{
+      margin-top:4px;
+      font-size:12px;
+      line-height:1.35;
+      color:#666
+    }
+
+    .actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:16px
+    }
+
+    .batch-tools{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      margin-top:14px
+    }
+
+    .batch-panel{
+      margin-top:14px;
+      border:1px solid #ddd;
+      border-radius:14px;
+      background:#fff;
+      overflow:hidden
+    }
+
+    .batch-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 14px;
+      border-bottom:1px solid #e7e7e2;
+      font-size:12px;
+      font-weight:600
+    }
+
+    .batch-clear{
+      border:0;
+      padding:0;
+      background:transparent;
+      color:#666;
+      font-size:11px;
+      font-weight:500;
+      border-radius:0
+    }
+
+    .batch-clear:hover{
+      color:#111
+    }
+
+    .batch-list{
+      display:grid
+    }
+
+    .batch-empty{
+      padding:13px 14px;
+      color:#777;
+      font-size:12px;
+      line-height:1.35
+    }
+
+    .batch-item{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+      padding:11px 14px;
+      border-top:1px solid #eee
+    }
+
+    .batch-item:first-child{
+      border-top:0
+    }
+
+    .batch-item-title{
+      font-size:12px;
+      font-weight:600;
+      line-height:1.25
+    }
+
+    .batch-item-meta{
+      margin-top:2px;
+      color:#777;
+      font-size:11px;
+      line-height:1.25
+    }
+
+    .batch-remove{
+      width:28px;
+      height:28px;
+      padding:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-color:#d7d7d2;
+      font-size:16px;
+      line-height:1
+    }
+
+    button{
+      appearance:none;
+      border-radius:999px;
+      padding:13px 16px;
+      border:1px solid #111;
+      background:#fff;
+      color:#111;
+      font:inherit;
+      font-size:13px;
+      font-weight:600;
+      cursor:pointer
+    }
+
+    button.primary{
+      background:#111;
+      color:#fff
+    }
+
+    button:disabled{
+      opacity:.4;
+      cursor:not-allowed
+    }
+
+    .status{
+      margin-top:14px;
+      min-height:18px;
+      font-size:12px;
+      color:#666
+    }
+
+    .main{
+      padding:24px 32px;
+      overflow:auto
+    }
+
+    .stack{
+      display:grid;
+      gap:24px;
+      justify-content:center
+    }
+
+    .page-wrap{
+      width:min(1120px,calc(100vw - 470px));
+      background:#fff;
+      box-shadow:0 10px 28px rgba(0,0,0,.10);
+      overflow:hidden
+    }
+
+    .page-wrap svg{
+      display:block;
+      width:100%;
+      height:auto;
+      background:#fff
+    }
+
+    .empty-preview{
+      aspect-ratio:297/210;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#777;
+      font-size:14px;
+      background:#fff
+    }
+
+    @media(max-width:980px){
+      .app{display:block}
+
+      .sidebar{
+        position:relative;
+        height:auto;
+        min-height:0;
+        border-right:0;
+        border-bottom:1px solid #ddd
+      }
+
+      .main{padding:14px}
+
+      .page-wrap{
+        width:calc(100vw - 28px)
+      }
+
+      .actions{
+        grid-template-columns:1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <aside class="sidebar">
+
+      <div class="brand">
+        <h1>MITS <span>Certificados</span></h1>
+        <p>Usa o mesmo acervo sincronizado do gerador de catálogo.</p>
+        <a class="back-link" href="/">← Voltar ao catálogo</a>
+      </div>
+
+      <div class="panel">
+
+        <div class="field">
+          <label for="certSearch">Buscar obra</label>
+          <input
+            id="certSearch"
+            type="search"
+            placeholder="Artista, título, código, ano..."
+          >
+        </div>
+
+        <div class="field">
+          <label for="certWork">Obra</label>
+          <select id="certWork" disabled>
+            <option value="">Carregando acervo...</option>
+          </select>
+        </div>
+
+        <div id="workCard"></div>
+
+        <div class="batch-tools">
+          <button id="addBatchBtn" type="button" disabled>
+            Adicionar ao PDF
+          </button>
+
+          <button id="clearBatchBtn" type="button" disabled>
+            Limpar
+          </button>
+        </div>
+
+        <div class="batch-panel">
+          <div class="batch-head">
+            <span id="batchCount">Nenhuma obra agrupada</span>
+          </div>
+
+          <div id="batchList" class="batch-list">
+            <div class="batch-empty">
+              Se quiser gerar vários certificados juntos, selecione uma obra e clique em “Adicionar ao PDF”.
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="previewBtn" type="button" disabled>
+            Atualizar preview
+          </button>
+
+          <button id="downloadBtn" class="primary" type="button" disabled>
+            Baixar PDF
+          </button>
+        </div>
+
+        <div id="status" class="status">
+          Carregando...
+        </div>
+
+      </div>
+
+    </aside>
+
+    <section class="main">
+      <div id="previewStack" class="stack">
+        <div class="page-wrap">
+          <div class="empty-preview">
+            Selecione uma obra.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const ENDPOINT = '/collection';
+  const TEMPLATE_ART = '/certificado-obra.svg';
+  const TEMPLATE_DATA = '/certificado-dados.svg';
+
+  const FONT_LIGHT = '/fonts/NeueMontreal-Light.otf';
+  const FONT_REGULAR = '/fonts/NeueMontreal-Regular.otf';
+  const FONT_BOLD = '/fonts/NeueMontreal-Bold.otf';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+  const PAGE_W = 794;
+  const PAGE_H = 559;
+
+  // A5 horizontal: 21 x 14,8 cm. Imagem com até 17 cm de largura e 10,5 cm de altura.
+  const MAX_ART_W = 794 / 21 * 17;
+  const MAX_ART_H = 559 / 14.8 * 10.5;
+
+  const state = {
+    works: [],
+    selectedId: '',
+    batchIds: [],
+    artTemplate: '',
+    dataTemplate: '',
+    fonts: {
+      light: '',
+      regular: '',
+      bold: ''
+    }
+  };
+
+  const imageCache = new Map();
+
+  const els = {
+    search: document.getElementById('certSearch'),
+    select: document.getElementById('certWork'),
+    workCard: document.getElementById('workCard'),
+    addBatchBtn: document.getElementById('addBatchBtn'),
+    clearBatchBtn: document.getElementById('clearBatchBtn'),
+    batchCount: document.getElementById('batchCount'),
+    batchList: document.getElementById('batchList'),
+    previewBtn: document.getElementById('previewBtn'),
+    downloadBtn: document.getElementById('downloadBtn'),
+    status: document.getElementById('status'),
+    previewStack: document.getElementById('previewStack')
+  };
+
+  const esc = value =>
+    String(value ?? '')
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'",'&#039;');
+
+  const strip = value =>
+    String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'')
+      .toLowerCase();
+
+  function safeName(value){
+    return strip(value)
+      .replace(/[^a-z0-9]+/g,'-')
+      .replace(/^-+|-+$/g,'')
+      .slice(0,80) || 'certificado';
+  }
+
+  function imageUrl(url){
+    const value = String(url || '').trim();
+
+    if(!value) return '';
+
+    if(
+      /^data:image\//i.test(value) ||
+      /^blob:/i.test(value) ||
+      value.startsWith('/image-proxy')
+    ){
+      return value;
+    }
+
+    if(/^https?:\/\//i.test(value)){
+      return '/image-proxy?url=' + encodeURIComponent(value);
+    }
+
+    return encodeURI(value);
+  }
+
+  function inventoryNumber(work){
+    const found = String(work.inventory_id || '').match(/\d+/g);
+    if(!found?.length) return -Infinity;
+
+    const n = Number(found[found.length - 1]);
+    return Number.isFinite(n) ? n : -Infinity;
+  }
+
+  function sortedWorks(){
+    return [...state.works].sort((a,b) => {
+      const artistCompare =
+        String(a.artist_name || '')
+          .localeCompare(
+            String(b.artist_name || ''),
+            'pt-BR',
+            { sensitivity:'base' }
+          );
+
+      if(artistCompare) return artistCompare;
+
+      const idCompare = inventoryNumber(b) - inventoryNumber(a);
+      if(idCompare) return idCompare;
+
+      return String(a.name || '')
+        .localeCompare(
+          String(b.name || ''),
+          'pt-BR',
+          { sensitivity:'base' }
+        );
+    });
+  }
+
+  function filteredWorks(){
+    const q = strip(els.search.value).trim();
+
+    if(!q) return sortedWorks();
+
+    return sortedWorks().filter(work =>
+      strip([
+        work.artist_name,
+        work.name,
+        work.year,
+        work.inventory_id,
+        work.technique,
+        work.dimensions
+      ].filter(Boolean).join(' ')).includes(q)
+    );
+  }
+
+  function selectedWork(){
+    return state.works.find(
+      work => String(work.id) === String(state.selectedId)
+    ) || null;
+  }
+
+  function batchWorks(){
+    const wanted = new Set(
+      state.batchIds.map(String)
+    );
+
+    return state.batchIds
+      .map(id =>
+        state.works.find(
+          work => String(work.id) === String(id)
+        )
+      )
+      .filter(Boolean)
+      .filter(work => wanted.has(String(work.id)));
+  }
+
+  function worksForPdf(){
+    const grouped = batchWorks();
+
+    if(grouped.length){
+      return grouped;
+    }
+
+    const work = selectedWork();
+    return work ? [work] : [];
+  }
+
+  async function fetchText(url){
+    const response = await fetch(url,{cache:'no-store'});
+
+    if(!response.ok){
+      throw new Error(`${url}: HTTP ${response.status}`);
+    }
+
+    return response.text();
+  }
+
+  async function loadTemplates(){
+    [state.artTemplate,state.dataTemplate] = await Promise.all([
+      fetchText(TEMPLATE_ART),
+      fetchText(TEMPLATE_DATA)
+    ]);
+  }
+
+  async function fetchDataURL(url){
+    const response = await fetch(url,{cache:'force-cache'});
+
+    if(!response.ok){
+      throw new Error(`${url}: HTTP ${response.status}`);
+    }
+
+    return readBlobAsDataURL(await response.blob());
+  }
+
+  async function loadCertificateFonts(){
+    const [light,regular,bold] = await Promise.all([
+      fetchDataURL(FONT_LIGHT),
+      fetchDataURL(FONT_REGULAR),
+      fetchDataURL(FONT_BOLD)
+    ]);
+
+    state.fonts.light = light;
+    state.fonts.regular = regular;
+    state.fonts.bold = bold;
+
+    /* Garante que a medição de quebra de linha use a fonte correta. */
+    if(document.fonts?.load){
+      try{
+        await Promise.all([
+          document.fonts.load('300 16px "PP Neue Montreal"'),
+          document.fonts.load('400 16px "PP Neue Montreal"'),
+          document.fonts.load('700 16px "PP Neue Montreal"')
+        ]);
+      }catch(error){}
+    }
+  }
+
+  function embedCertificateFonts(doc){
+    if(!state.fonts.light || !state.fonts.regular || !state.fonts.bold){
+      return;
+    }
+
+    let defs = doc.querySelector('defs');
+
+    if(!defs){
+      defs = doc.createElementNS(SVG_NS,'defs');
+      doc.documentElement.insertBefore(defs,doc.documentElement.firstChild);
+    }
+
+    const style = doc.createElementNS(SVG_NS,'style');
+    style.setAttribute('id','cert-embedded-fonts');
+    style.textContent = `
+      @font-face{
+        font-family:'PP Neue Montreal';
+        src:url('${state.fonts.light}') format('opentype');
+        font-weight:300;
+        font-style:normal;
+      }
+      @font-face{
+        font-family:'PP Neue Montreal';
+        src:url('${state.fonts.regular}') format('opentype');
+        font-weight:400;
+        font-style:normal;
+      }
+      @font-face{
+        font-family:'PP Neue Montreal';
+        src:url('${state.fonts.bold}') format('opentype');
+        font-weight:700;
+        font-style:normal;
+      }
+      @font-face{
+        font-family:'PPNeueMontreal-Light';
+        src:url('${state.fonts.light}') format('opentype');
+        font-weight:300;
+        font-style:normal;
+      }
+      @font-face{
+        font-family:'PPNeueMontreal-Regular';
+        src:url('${state.fonts.regular}') format('opentype');
+        font-weight:400;
+        font-style:normal;
+      }
+      @font-face{
+        font-family:'PPNeueMontreal-Extrabold';
+        src:url('${state.fonts.bold}') format('opentype');
+        font-weight:700;
+        font-style:normal;
+      }
+    `;
+
+    defs.insertBefore(style,defs.firstChild);
+  }
+
+  async function loadCollection(){
+    const response = await fetch(ENDPOINT,{cache:'no-store'});
+
+    if(!response.ok){
+      throw new Error(`/collection: HTTP ${response.status}`);
+    }
+
+    const remote = await response.json();
+
+    if(remote.error){
+      throw new Error(remote.error);
+    }
+
+    state.works = Array.isArray(remote.works) ? remote.works : [];
+    els.select.disabled = false;
+
+    renderSelect();
+
+    els.status.textContent =
+      `${state.works.length} obra(s) disponíveis.`;
+  }
+
+  function renderSelect(){
+    const list = filteredWorks();
+    const previous = state.selectedId;
+
+    els.select.innerHTML =
+      '<option value="">Selecione uma obra</option>' +
+      list.map(work => {
+        const label = [
+          work.artist_name,
+          work.name,
+          work.year,
+          work.inventory_id
+        ].filter(Boolean).join(' — ');
+
+        return `<option value="${esc(work.id)}">${esc(label)}</option>`;
+      }).join('');
+
+    if(
+      list.some(
+        work => String(work.id) === String(previous)
+      )
+    ){
+      els.select.value = previous;
+    }else{
+      state.selectedId = '';
+    }
+
+    updateControls();
+  }
+
+  function updateControls(){
+    const work = selectedWork();
+    const grouped = batchWorks();
+    const selectedAlreadyAdded =
+      !!work &&
+      state.batchIds.some(
+        id => String(id) === String(work.id)
+      );
+
+    els.previewBtn.disabled = !work;
+    els.addBatchBtn.disabled = !work || selectedAlreadyAdded;
+    els.clearBatchBtn.disabled = grouped.length === 0;
+    els.downloadBtn.disabled = grouped.length === 0 && !work;
+
+    els.downloadBtn.textContent =
+      grouped.length > 0
+        ? `Baixar PDF (${grouped.length})`
+        : 'Baixar PDF';
+  }
+
+  function renderBatch(){
+    const works = batchWorks();
+    const count = works.length;
+
+    els.batchCount.textContent =
+      count === 0
+        ? 'Nenhuma obra agrupada'
+        : count === 1
+          ? '1 obra agrupada'
+          : `${count} obras agrupadas`;
+
+    if(!count){
+      els.batchList.innerHTML = `
+        <div class="batch-empty">
+          Se quiser gerar vários certificados juntos, selecione uma obra e clique em “Adicionar ao PDF”.
+        </div>
+      `;
+      updateControls();
+      return;
+    }
+
+    els.batchList.innerHTML =
+      works.map(work => {
+        const meta = [
+          work.artist_name,
+          work.year,
+          work.inventory_id
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <div class="batch-item">
+            <div>
+              <div class="batch-item-title">
+                ${esc(work.name || 'Sem título')}
+              </div>
+
+              <div class="batch-item-meta">
+                ${esc(meta)}
+              </div>
+            </div>
+
+            <button
+              class="batch-remove"
+              type="button"
+              data-remove-batch="${esc(work.id)}"
+              aria-label="Remover do PDF"
+              title="Remover do PDF"
+            >×</button>
+          </div>
+        `;
+      }).join('');
+
+    updateControls();
+  }
+
+  function addSelectedToBatch(){
+    const work = selectedWork();
+
+    if(!work) return;
+
+    const id = String(work.id);
+
+    if(
+      !state.batchIds.some(
+        existing => String(existing) === id
+      )
+    ){
+      state.batchIds.push(id);
+    }
+
+    renderBatch();
+
+    els.status.textContent =
+      state.batchIds.length === 1
+        ? '1 obra adicionada ao PDF.'
+        : `${state.batchIds.length} obras adicionadas ao mesmo PDF.`;
+  }
+
+  function removeFromBatch(id){
+    state.batchIds =
+      state.batchIds.filter(
+        existing => String(existing) !== String(id)
+      );
+
+    renderBatch();
+  }
+
+  function clearBatch(){
+    state.batchIds = [];
+    renderBatch();
+    els.status.textContent = 'Agrupamento limpo.';
+  }
+
+  function renderWorkCard(){
+    const work = selectedWork();
+
+    if(!work){
+      els.workCard.innerHTML = '';
+      return;
+    }
+
+    const src = imageUrl(work.image_url);
+
+    const meta = [
+      work.artist_name,
+      work.year,
+      work.inventory_id,
+      work.technique,
+      work.dimensions
+    ].filter(Boolean).join(' · ');
+
+    els.workCard.innerHTML = `
+      <div class="work-card">
+        ${
+          src
+            ? `<img src="${esc(src)}" alt="">`
+            : `<div class="work-thumb-placeholder"></div>`
+        }
+
+        <div>
+          <div class="work-title">
+            ${esc(work.name || 'Sem título')}
+          </div>
+
+          <div class="work-meta">
+            ${esc(meta)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function readBlobAsDataURL(blob){
+    return new Promise((resolve,reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function getImageDataURL(work){
+    if(!work?.id) return '';
+
+    const key = String(work.id);
+
+    if(imageCache.has(key)){
+      return imageCache.get(key);
+    }
+
+    const src = imageUrl(work.image_url);
+
+    if(!src) return '';
+
+    const response = await fetch(src,{cache:'force-cache'});
+
+    if(!response.ok){
+      throw new Error(`Imagem: HTTP ${response.status}`);
+    }
+
+    const dataUrl =
+      await readBlobAsDataURL(
+        await response.blob()
+      );
+
+    imageCache.set(key,dataUrl);
+
+    return dataUrl;
+  }
+
+  function parseSvg(svgString){
+    const doc =
+      new DOMParser()
+        .parseFromString(
+          svgString,
+          'image/svg+xml'
+        );
+
+    if(doc.querySelector('parsererror')){
+      throw new Error('SVG inválido');
+    }
+
+    return doc;
+  }
+
+  function serializeSvg(doc){
+    return new XMLSerializer()
+      .serializeToString(doc);
+  }
+
+  function loadImage(src){
+    return new Promise((resolve,reject) => {
+      const img = new Image();
+
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  /*
+    Página 1:
+    - fundo branco
+    - sem caixa preta
+    - imagem centralizada
+    - até 19 cm de largura
+    - até 12 cm de altura
+    - sem deformar
+  */
+  async function buildArtSvg(imageDataUrl){
+    const svg = parseSvg(state.artTemplate);
+    const root = svg.documentElement;
+
+    let pageBg =
+      svg.getElementById('cert-page-background');
+
+    if(!pageBg){
+      pageBg =
+        svg.createElementNS(
+          SVG_NS,
+          'rect'
+        );
+
+      pageBg.setAttribute('id','cert-page-background');
+      pageBg.setAttribute('x','0');
+      pageBg.setAttribute('y','0');
+      pageBg.setAttribute('width',String(PAGE_W));
+      pageBg.setAttribute('height',String(PAGE_H));
+      pageBg.setAttribute('fill','#ffffff');
+
+      root.insertBefore(
+        pageBg,
+        root.firstChild
+      );
+    }else{
+      pageBg.setAttribute('fill','#ffffff');
+    }
+
+    const frame =
+      svg.getElementById('cert-artwork-frame');
+
+    if(frame){
+      frame.remove();
+    }
+
+    /*
+      Segurança extra:
+      remove qualquer retângulo antigo
+      exatamente na antiga área de imagem.
+    */
+    [...svg.querySelectorAll('rect')]
+      .forEach(rect => {
+        if(rect.id === 'cert-page-background') return;
+
+        const x = Number(rect.getAttribute('x'));
+        const y = Number(rect.getAttribute('y'));
+        const w = Number(rect.getAttribute('width'));
+        const h = Number(rect.getAttribute('height'));
+
+        if(
+          Math.abs(x - 113.54) < 1 &&
+          Math.abs(y - 81.07) < 1 &&
+          Math.abs(w - 566.93) < 2 &&
+          Math.abs(h - 396.85) < 2
+        ){
+          rect.remove();
+        }
+      });
+
+    let image =
+      svg.getElementById('cert-artwork-image');
+
+    if(!image){
+      image =
+        svg.createElementNS(
+          SVG_NS,
+          'image'
+        );
+
+      image.setAttribute(
+        'id',
+        'cert-artwork-image'
+      );
+
+      root.appendChild(image);
+    }
+
+    if(!imageDataUrl){
+      image.removeAttribute('href');
+      image.removeAttributeNS(XLINK_NS,'href');
+
+      return serializeSvg(svg);
+    }
+
+    const imgInfo =
+      await loadImage(imageDataUrl);
+
+    const naturalW =
+      imgInfo.naturalWidth;
+
+    const naturalH =
+      imgInfo.naturalHeight;
+
+    if(!naturalW || !naturalH){
+      throw new Error(
+        'Não foi possível identificar o tamanho da imagem.'
+      );
+    }
+
+    const scale =
+      Math.min(
+        MAX_ART_W / naturalW,
+        MAX_ART_H / naturalH
+      );
+
+    const drawW =
+      naturalW * scale;
+
+    const drawH =
+      naturalH * scale;
+
+    const x =
+      (PAGE_W - drawW) / 2;
+
+    const y =
+      (PAGE_H - drawH) / 2;
+
+    image.setAttribute('x',String(x));
+    image.setAttribute('y',String(y));
+    image.setAttribute('width',String(drawW));
+    image.setAttribute('height',String(drawH));
+
+    image.setAttribute(
+      'preserveAspectRatio',
+      'xMidYMid meet'
+    );
+
+    image.setAttribute(
+      'href',
+      imageDataUrl
+    );
+
+    image.setAttributeNS(
+      XLINK_NS,
+      'xlink:href',
+      imageDataUrl
+    );
+
+    root.appendChild(image);
+
+    return serializeSvg(svg);
+  }
+
+  function measureTextWidth(text,fontSize){
+    const canvas =
+      document.createElement('canvas');
+
+    const ctx =
+      canvas.getContext('2d');
+
+    ctx.font =
+      `300 ${fontSize}px "PP Neue Montreal", Arial, sans-serif`;
+
+    return ctx.measureText(text).width;
+  }
+
+  function wrapWords(text,maxWidth,fontSize){
+    const words =
+      String(text || '')
+        .split(/\s+/)
+        .filter(Boolean);
+
+    const lines = [];
+    let line = '';
+
+    for(const word of words){
+      const candidate =
+        line
+          ? `${line} ${word}`
+          : word;
+
+      if(
+        !line ||
+        measureTextWidth(
+          candidate,
+          fontSize
+        ) <= maxWidth
+      ){
+        line = candidate;
+      }else{
+        lines.push(line);
+        line = word;
+      }
+    }
+
+    if(line){
+      lines.push(line);
+    }
+
+    return lines;
+  }
+
+  function fillTechniqueText(doc,text){
+    const node =
+      doc.getElementById('cert-technique');
+
+    if(!node){
+      throw new Error(
+        'certificado-dados.svg antigo: falta #cert-technique'
+      );
+    }
+
+    /*
+      Limites internos da célula da técnica.
+
+      A ideia é:
+      - 1 linha quando couber;
+      - 2 ou 3 linhas quando necessário;
+      - nunca mais de 3 linhas;
+      - reduzir a fonte progressivamente até caber;
+      - nunca invadir a célula de dimensões.
+    */
+    const x = 43.67;
+    const maxWidth = 488;
+    const rowTop = 430.06;
+    const rowBottom = 467.66;
+    const availableHeight = rowBottom - rowTop;
+
+    const cleanText =
+      String(text || '')
+        .replace(/\s+/g,' ')
+        .trim();
+
+    node.textContent = '';
+    node.removeAttribute('transform');
+
+    if(!cleanText){
+      return;
+    }
+
+    let chosen = null;
+
+    /*
+      Começa no tamanho normal e vai reduzindo só se precisar.
+      O limite inferior é propositalmente baixo para garantir
+      que mesmo técnicas muito extensas (como Maltchique)
+      permaneçam dentro de 3 linhas.
+    */
+    for(
+      let fontSize = 18;
+      fontSize >= 8;
+      fontSize -= 0.25
+    ){
+      const lines =
+        wrapWords(
+          cleanText,
+          maxWidth,
+          fontSize
+        );
+
+      const lineHeight =
+        fontSize * 1.02;
+
+      const blockHeight =
+        fontSize +
+        (lines.length - 1) * lineHeight;
+
+      if(
+        lines.length <= 3 &&
+        blockHeight <= availableHeight - 2
+      ){
+        chosen = {
+          fontSize,
+          lineHeight,
+          lines
+        };
+
+        break;
+      }
+    }
+
+    /*
+      Fallback extremo: continua reduzindo até no máximo 3 linhas.
+    */
+    if(!chosen){
+      let safetySize = 8;
+      let lines =
+        wrapWords(
+          cleanText,
+          maxWidth,
+          safetySize
+        );
+
+      while(
+        lines.length > 3 &&
+        safetySize > 5
+      ){
+        safetySize -= 0.25;
+
+        lines =
+          wrapWords(
+            cleanText,
+            maxWidth,
+            safetySize
+          );
+      }
+
+      chosen = {
+        fontSize: safetySize,
+        lineHeight: safetySize * 1.02,
+        lines
+      };
+    }
+
+    node.setAttribute(
+      'font-size',
+      String(chosen.fontSize)
+    );
+
+    node.style.fontSize =
+      `${chosen.fontSize}px`;
+
+    node.style.fontFamily =
+      "PPNeueMontreal-Light, 'PP Neue Montreal', Arial, sans-serif";
+
+    node.style.fontWeight =
+      '300';
+
+    const count =
+      chosen.lines.length;
+
+    /*
+      Centraliza verticalmente o bloco de 1, 2 ou 3 linhas.
+    */
+    const totalHeight =
+      chosen.fontSize +
+      (count - 1) * chosen.lineHeight;
+
+    const firstBaseline =
+      rowTop +
+      (availableHeight - totalHeight) / 2 +
+      chosen.fontSize * 0.82;
+
+    chosen.lines.forEach(
+      (line,index) => {
+        const tspan =
+          doc.createElementNS(
+            SVG_NS,
+            'tspan'
+          );
+
+        tspan.setAttribute(
+          'x',
+          String(x)
+        );
+
+        tspan.setAttribute(
+          'y',
+          String(
+            firstBaseline +
+            index * chosen.lineHeight
+          )
+        );
+
+        tspan.textContent =
+          line;
+
+        node.appendChild(
+          tspan
+        );
+      }
+    );
+  }
+
+
+  function fillWrappedText(
+    doc,
+    id,
+    text,
+    {
+      x,
+      y,
+      maxWidth,
+      fontSize = 15.82,
+      lineHeight = 20
+    }
+  ){
+    const node =
+      doc.getElementById(id);
+
+    if(!node){
+      throw new Error(
+        `certificado-dados.svg antigo: falta #${id}`
+      );
+    }
+
+    node.textContent = '';
+    node.setAttribute('x',x);
+    node.setAttribute('y',y);
+
+    const lines =
+      wrapWords(
+        text,
+        maxWidth,
+        fontSize
+      );
+
+    lines.forEach((line,index) => {
+      const tspan =
+        doc.createElementNS(
+          SVG_NS,
+          'tspan'
+        );
+
+      tspan.setAttribute('x',x);
+
+      tspan.setAttribute(
+        'dy',
+        index === 0
+          ? '0'
+          : String(lineHeight)
+      );
+
+      tspan.textContent = line;
+
+      node.appendChild(tspan);
+    });
+  }
+
+  function setText(doc,id,value){
+    const node =
+      doc.getElementById(id);
+
+    if(!node){
+      throw new Error(
+        `certificado-dados.svg antigo: falta #${id}`
+      );
+    }
+
+    node.textContent =
+      String(value || '');
+  }
+
+  function buildDataSvg(work){
+    const svg =
+      parseSvg(state.dataTemplate);
+
+    /* A fonte vai dentro do próprio SVG para também sobreviver ao
+       Blob -> Image -> Canvas usado na geração do PDF. */
+    embedCertificateFonts(svg);
+
+    setText(
+      svg,
+      'cert-artist-table',
+      work.artist_name
+    );
+
+    setText(
+      svg,
+      'cert-title',
+      work.name
+    );
+
+    fillTechniqueText(
+      svg,
+      work.technique
+    );
+
+    setText(
+      svg,
+      'cert-year',
+      work.year
+    );
+
+    setText(
+      svg,
+      'cert-dimensions',
+      work.dimensions
+    );
+
+    const artist =
+      String(work.artist_name || '');
+
+    fillWrappedText(
+      svg,
+      'cert-copy-pt',
+      `Este documento certifica que a obra abaixo indicada do artista ${artist} é uma peça original e única.`,
+      {
+        x:30,
+        y:194,
+        maxWidth:315,
+        fontSize:15.82,
+        lineHeight:20
+      }
+    );
+
+    fillWrappedText(
+      svg,
+      'cert-copy-en',
+      `This document certifies that the work below by the artist ${artist} is an original and unique piece.`,
+      {
+        x:452,
+        y:194,
+        maxWidth:305,
+        fontSize:15.82,
+        lineHeight:20
+      }
+    );
+
+    return serializeSvg(svg);
+  }
+
+  async function renderPreview(){
+    const work =
+      selectedWork();
+
+    if(!work) return;
+
+    try{
+      els.status.textContent =
+        'Carregando imagem...';
+
+      const imageDataUrl =
+        await getImageDataURL(work);
+
+      const artSvg =
+        await buildArtSvg(
+          imageDataUrl
+        );
+
+      const dataSvg =
+        buildDataSvg(work);
+
+      els.previewStack.innerHTML = `
+        <div class="page-wrap">
+          ${artSvg}
+        </div>
+
+        <div class="page-wrap">
+          ${dataSvg}
+        </div>
+      `;
+
+      els.status.textContent =
+        'Preview atualizado.';
+
+    }catch(error){
+      console.error(error);
+
+      els.status.textContent =
+        'Erro ao atualizar preview: ' +
+        error.message;
+    }
+  }
+
+  async function svgToJpeg(
+    svgString,
+    width = 2480,
+    height = 1748
+  ){
+    const blob =
+      new Blob(
+        [svgString],
+        {
+          type:'image/svg+xml;charset=utf-8'
+        }
+      );
+
+    const url =
+      URL.createObjectURL(blob);
+
+    try{
+      const img =
+        await loadImage(url);
+
+      const canvas =
+        document.createElement('canvas');
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx =
+        canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+
+      ctx.fillRect(
+        0,
+        0,
+        width,
+        height
+      );
+
+      ctx.drawImage(
+        img,
+        0,
+        0,
+        width,
+        height
+      );
+
+      return canvas.toDataURL(
+        'image/jpeg',
+        0.95
+      );
+
+    }finally{
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function downloadPDF(){
+    const works = worksForPdf();
+
+    if(!works.length) return;
+
+    const oldText =
+      els.downloadBtn.textContent;
+
+    els.downloadBtn.disabled =
+      true;
+
+    els.previewBtn.disabled =
+      true;
+
+    els.addBatchBtn.disabled =
+      true;
+
+    els.clearBatchBtn.disabled =
+      true;
+
+    els.downloadBtn.textContent =
+      'Gerando...';
+
+    els.status.textContent =
+      works.length === 1
+        ? 'Gerando certificado...'
+        : `Gerando 1/${works.length} certificados...`;
+
+    try{
+      if(!window.jspdf?.jsPDF){
+        throw new Error(
+          'jsPDF não carregado'
+        );
+      }
+
+      const {jsPDF} =
+        window.jspdf;
+
+      const pdf =
+        new jsPDF({
+          orientation:'landscape',
+          unit:'mm',
+          format:'a5',
+          compress:true
+        });
+
+      const w =
+        pdf.internal.pageSize
+          .getWidth();
+
+      const h =
+        pdf.internal.pageSize
+          .getHeight();
+
+      let pdfPageIndex = 0;
+
+      for(
+        let i = 0;
+        i < works.length;
+        i++
+      ){
+        const work = works[i];
+
+        els.status.textContent =
+          works.length === 1
+            ? 'Gerando certificado...'
+            : `Gerando certificado ${i + 1}/${works.length}...`;
+
+        const imageDataUrl =
+          await getImageDataURL(work);
+
+        const artSvg =
+          await buildArtSvg(
+            imageDataUrl
+          );
+
+        const dataSvg =
+          buildDataSvg(work);
+
+        const [
+          page1,
+          page2
+        ] = await Promise.all([
+          svgToJpeg(artSvg),
+          svgToJpeg(dataSvg)
+        ]);
+
+        if(pdfPageIndex > 0){
+          pdf.addPage(
+            'a5',
+            'landscape'
+          );
+        }
+
+        pdf.addImage(
+          page1,
+          'JPEG',
+          0,
+          0,
+          w,
+          h,
+          `cert-art-${i}`,
+          'FAST'
+        );
+
+        pdfPageIndex++;
+
+        pdf.addPage(
+          'a5',
+          'landscape'
+        );
+
+        pdf.addImage(
+          page2,
+          'JPEG',
+          0,
+          0,
+          w,
+          h,
+          `cert-data-${i}`,
+          'FAST'
+        );
+
+        pdfPageIndex++;
+      }
+
+      const filename =
+        works.length === 1
+          ? `certificado-${safeName(works[0].artist_name)}-${safeName(works[0].name)}.pdf`
+          : `certificados-mits-${works.length}-obras.pdf`;
+
+      pdf.save(filename);
+
+      els.status.textContent =
+        works.length === 1
+          ? 'Certificado gerado.'
+          : `${works.length} certificados gerados em um único PDF (${works.length * 2} páginas).`;
+
+    }catch(error){
+      console.error(error);
+
+      els.status.textContent =
+        'Erro ao gerar certificado: ' +
+        error.message;
+
+      alert(
+        'Não foi possível gerar o certificado.'
+      );
+
+    }finally{
+      els.downloadBtn.textContent =
+        oldText;
+
+      updateControls();
+    }
+  }
+
+  els.search.addEventListener(
+    'input',
+    renderSelect
+  );
+
+  els.addBatchBtn.addEventListener(
+    'click',
+    addSelectedToBatch
+  );
+
+  els.clearBatchBtn.addEventListener(
+    'click',
+    clearBatch
+  );
+
+  els.batchList.addEventListener(
+    'click',
+    event => {
+      const button =
+        event.target.closest(
+          '[data-remove-batch]'
+        );
+
+      if(!button) return;
+
+      removeFromBatch(
+        button.dataset.removeBatch
+      );
+    }
+  );
+
+  els.select.addEventListener(
+    'change',
+    async () => {
+      state.selectedId =
+        els.select.value;
+
+      renderWorkCard();
+      updateControls();
+
+      if(state.selectedId){
+        await renderPreview();
+      }else{
+        els.previewStack.innerHTML = `
+          <div class="page-wrap">
+            <div class="empty-preview">
+              Selecione uma obra.
+            </div>
+          </div>
+        `;
+      }
+    }
+  );
+
+  els.previewBtn.addEventListener(
+    'click',
+    renderPreview
+  );
+
+  els.downloadBtn.addEventListener(
+    'click',
+    downloadPDF
+  );
+
+  async function init(){
+    try{
+      els.status.textContent =
+        'Carregando modelos...';
+
+      await Promise.all([
+        loadTemplates(),
+        loadCertificateFonts()
+      ]);
+
+      els.status.textContent =
+        'Buscando acervo...';
+
+      await loadCollection();
+
+    }catch(error){
+      console.error(error);
+
+      els.status.textContent =
+        'Erro ao iniciar: ' +
+        error.message;
+    }
+  }
+
+  init();
+
+})();
+</script>
+
+</body>
+</html>

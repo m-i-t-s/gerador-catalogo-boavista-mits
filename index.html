@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MITS Galeria — Catálogo automático V2</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <main class="app">
+    <aside class="panel">
+
+      <header class="panel-header">
+        <h1 class="panel-logo">MITS <span>Catálogo</span></h1>
+        <div id="syncBadge" class="sync-badge" data-state="loading">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="syncLabel" class="sync-label">Carregando acervo…</span>
+          <button type="button" id="syncRefresh" class="icon-button" title="Buscar atualizações agora" aria-label="Buscar atualizações agora">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-2.2-4.87"/><path d="M16.5 3.5v4.3h-4.3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div style="padding: 0 18px 14px;">
+  <a
+    href="/certificados.html"
+    style="
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      min-height:42px;
+      border:1px solid #111;
+      border-radius:999px;
+      text-decoration:none;
+      color:#111;
+      background:#fff;
+      font-size:13px;
+      font-weight:600;
+    "
+  >
+    Gerar certificado de autenticidade
+  </a>
+</div>
+
+      <div class="panel-scroll">
+
+        <section class="panel-section">
+          <h2 class="section-title">Acervo</h2>
+          <p class="section-hint">Importar um CSV atualiza o acervo pra todo mundo. Quem estiver em outro aparelho só precisa recarregar a página.</p>
+
+          <div class="import-card" data-dropzone="works">
+            <div class="import-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><circle cx="7" cy="8" r="1.4"/><path d="m3.5 14.5 3.8-3.8 2.7 2.7 3-3.4 3.5 3.5"/></svg>
+            </div>
+            <div class="import-body">
+              <span class="import-label">Obras</span>
+              <div class="import-controls">
+                <select id="worksImportMode" class="mode-select">
+                  <option value="append">Adicionar ao acervo</option>
+                  <option value="replace">Substituir tudo</option>
+                </select>
+                <input id="worksCsvFile" class="hidden-file" type="file" accept=".csv,text/csv">
+                <label class="upload-button" for="worksCsvFile">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5v-9M10 3.5 6.3 7.2M10 3.5l3.7 3.7"/><path d="M3.5 12.5v2.8A1.7 1.7 0 0 0 5.2 17h9.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/></svg>
+                  Importar CSV
+                </label>
+              </div>
+            </div>
+            <div class="import-dropoverlay" aria-hidden="true">Solte o CSV de obras aqui</div>
+          </div>
+
+          <div class="import-card" data-dropzone="artists">
+            <div class="import-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.6" r="3"/><path d="M4 17c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/></svg>
+            </div>
+            <div class="import-body">
+              <span class="import-label">Artistas</span>
+              <div class="import-controls">
+                <select id="artistsImportMode" class="mode-select">
+                  <option value="append">Adicionar ao acervo</option>
+                  <option value="replace">Substituir tudo</option>
+                </select>
+                <input id="artistsCsvFile" class="hidden-file" type="file" accept=".csv,text/csv">
+                <label class="upload-button" for="artistsCsvFile">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5v-9M10 3.5 6.3 7.2M10 3.5l3.7 3.7"/><path d="M3.5 12.5v2.8A1.7 1.7 0 0 0 5.2 17h9.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/></svg>
+                  Importar CSV
+                </label>
+              </div>
+            </div>
+            <div class="import-dropoverlay" aria-hidden="true">Solte o CSV de artistas aqui</div>
+          </div>
+
+          <div class="utility-row">
+            <button id="exportWorksCsv" type="button" class="ghost-button">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v8M10 11l-3-3M10 11l3-3"/><path d="M3.5 13v2A1.5 1.5 0 0 0 5 16.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
+              Obras
+            </button>
+            <button id="exportArtistsCsv" type="button" class="ghost-button">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v8M10 11l-3-3M10 11l3-3"/><path d="M3.5 13v2A1.5 1.5 0 0 0 5 16.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
+              Artistas
+            </button>
+            <button id="resetSeed" type="button" class="ghost-button danger">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6h11M8 6V4.7A1.2 1.2 0 0 1 9.2 3.5h1.6A1.2 1.2 0 0 1 12 4.7V6M6.3 6l.6 9A1.4 1.4 0 0 0 8.3 16.4h3.4a1.4 1.4 0 0 0 1.4-1.4l.6-9"/></svg>
+              Restaurar
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title">Preços</h2>
+          <label class="toggle-field" for="hidePrices">
+            <input id="hidePrices" type="checkbox">
+            <span>
+              <span class="toggle-label">Catálogo sem preços</span>
+              <span class="toggle-hint">Esconde o valor de todas as obras no catálogo e no PDF.</span>
+            </span>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title">Capa e contracapa</h2>
+          <div class="field"><label for="coverLine1">Primeira linha da capa</label><input id="coverLine1" type="text" value="CATÁLOGO DE OBRAS"></div>
+          <div class="field"><label for="coverLine2">Segunda linha da capa</label><input id="coverLine2" type="text" value="EM ACERVO"></div>
+          <div class="field"><label for="coverClient">Nome do cliente (opcional)</label><input id="coverClient" type="text" value="" placeholder="Aparece no canto inferior direito da capa"></div>
+          <div class="field"><label for="galleryInfo">Texto da contracapa</label><textarea id="galleryInfo">MITS GALERIA
+Al. Tietê, 618 | Casa 7
+Jardins, São Paulo
+Segunda - Sábado, 10-20h
+
+CONTATO
+mits.galeria@gmail.com
++55 11 94493-1020
+@mits.galeria</textarea></div>
+        </section>
+
+        <section class="panel-section panel-section-grow">
+          <div class="section-title-row">
+            <h2 class="section-title">Selecionar obras</h2>
+            <span id="selectedCounter" class="selected-counter"></span>
+          </div>
+
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.3"/><path d="m16.5 16.5-3.8-3.8"/></svg>
+              <input id="search" placeholder="Buscar por artista, obra, código, ano, preço..." disabled>
+            </div>
+            <select id="artistFilter" class="artist-filter" disabled><option value="">Todos os artistas</option></select>
+          </div>
+
+          <div class="list-actions">
+            <button id="selectAll" type="button" class="ghost-button" disabled>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.3 3.8 3.7L16 5.5"/></svg>
+              Selecionar tudo
+            </button>
+            <button id="clearAll" type="button" class="ghost-button" disabled>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></svg>
+              Limpar seleção
+            </button>
+          </div>
+
+          <section id="workList" class="work-list"></section>
+        </section>
+
+      </div>
+
+      <footer class="panel-footer">
+        <div id="status" class="status">Carregando acervo...</div>
+        <div class="footer-actions">
+          <button id="generate" type="button" class="primary-button" disabled>Gerar catálogo</button>
+          <button id="print" type="button" class="secondary-button" disabled>Baixar PDF</button>
+        </div>
+      </footer>
+
+    </aside>
+    <section class="preview"><div id="catalog" class="catalog"><div class="empty">O catálogo aparecerá aqui depois que você selecionar as obras.</div></div></section>
+  </main>
+
+<script src="js/data.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
